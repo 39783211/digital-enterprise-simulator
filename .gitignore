@@ -1,0 +1,4 @@
+.vscode/
+data/logs/accesos_rbac.csv
+__pycache__/
+*.pyc
