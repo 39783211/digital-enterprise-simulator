@@ -1,0 +1,12 @@
+{
+  "document_id": "DOC-022",
+  "titulo": "Procedimiento de gestión de usuarios",
+  "area": "Ti Seguridad",
+  "nivel_acceso": 5,
+  "tipo": "procedimiento",
+  "version": "1.0",
+  "estado": "vigente",
+  "fecha": "2026-06-01",
+  "fuente": "sharepoint/ti_seguridad",
+  "archivo": "data/sharepoint/ti_seguridad/procedimiento_de_gestion_de_usuarios.md"
+}

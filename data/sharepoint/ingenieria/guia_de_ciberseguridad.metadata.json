@@ -1,0 +1,12 @@
+{
+  "document_id": "DOC-016",
+  "titulo": "Guía de ciberseguridad",
+  "area": "Ingenieria",
+  "nivel_acceso": 3,
+  "tipo": "guia",
+  "version": "1.0",
+  "estado": "vigente",
+  "fecha": "2026-06-01",
+  "fuente": "sharepoint/ingenieria",
+  "archivo": "data/sharepoint/ingenieria/guia_de_ciberseguridad.md"
+}

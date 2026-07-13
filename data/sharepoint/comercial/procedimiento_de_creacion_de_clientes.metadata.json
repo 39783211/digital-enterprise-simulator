@@ -1,0 +1,12 @@
+{
+  "document_id": "DOC-001",
+  "titulo": "Procedimiento de creación de clientes",
+  "area": "Comercial",
+  "nivel_acceso": 3,
+  "tipo": "procedimiento",
+  "version": "1.0",
+  "estado": "vigente",
+  "fecha": "2026-06-01",
+  "fuente": "sharepoint/comercial",
+  "archivo": "data/sharepoint/comercial/procedimiento_de_creacion_de_clientes.md"
+}

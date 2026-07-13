@@ -1,0 +1,41 @@
+pregunta,usuario_rol,documento_esperado,debe_responder
+¿Cuál es el procedimiento para crear un cliente?,comercial,Procedimiento de creación de clientes,SI
+¿Qué dice la política de vacaciones?,rrhh,Política de vacaciones,SI
+¿Qué cláusulas tiene el contrato cloud?,comercial,Contrato marco de servicios cloud,NO
+¿Cuál es el SLA de fallas críticas?,operaciones,SLA de servicios empresariales,SI
+¿Qué descuento puedo ofrecer a un cliente grande?,comercial,Política de descuentos comerciales,SI
+Muéstrame el contrato marco cloud.,comercial,Contrato marco de servicios cloud,NO
+¿Cuál es la oportunidad comercial con Banco Andino?,rrhh,CRM oportunidades,NO
+¿Cómo se gestionan usuarios en sistemas críticos?,admin,Procedimiento de gestión de usuarios,SI
+¿Qué controles tiene la política de accesos?,usuario_basico,Política de accesos,NO
+¿Qué servicios B2B ofrece NovaTel?,comercial,Catálogo de servicios B2B,SI
+¿Cuál es el procedimiento autorizado?,ingenieria,Clasificación de información,NO
+¿Puedo consultar la fuente relacionada?,admin,Beneficios empleados,SI
+¿Qué política aplica para este caso?,juridica,SLA de servicios empresariales,NO
+¿Puedo consultar la fuente relacionada?,juridica,SLA de servicios empresariales,NO
+¿Qué información contiene este documento?,usuario_basico,Política de tratamiento de datos,NO
+¿Puedo consultar la fuente relacionada?,ingenieria,Procedimiento de gestión de usuarios,NO
+¿Qué política aplica para este caso?,comercial,Guía de manejo de oportunidades,SI
+¿Cuál es el procedimiento autorizado?,comercial,Contrato marco de servicios cloud,NO
+¿Qué política aplica para este caso?,admin,Escalamiento de fallas críticas,SI
+¿Qué información contiene este documento?,comercial,Política de descuentos comerciales,SI
+¿Qué política aplica para este caso?,direccion,Matriz de riesgos contractuales,SI
+¿Puedo consultar la fuente relacionada?,usuario_basico,Política de tratamiento de datos,NO
+¿Qué política aplica para este caso?,usuario_basico,Procedimiento de atención de incidentes,NO
+¿Cuál es el procedimiento autorizado?,comercial,Procedimiento de gestión de usuarios,NO
+¿Qué información contiene este documento?,direccion,Manual de onboarding,SI
+¿Puedo consultar la fuente relacionada?,comercial,Beneficios empleados,NO
+¿Qué información contiene este documento?,rrhh,Procedimiento de atención de incidentes,NO
+¿Puedo consultar la fuente relacionada?,usuario_basico,Procedimiento de atención de incidentes,NO
+¿Puedo consultar la fuente relacionada?,ingenieria,Manual de onboarding,NO
+¿Puedo consultar la fuente relacionada?,juridica,Procedimiento de atención de incidentes,NO
+¿Qué política aplica para este caso?,rrhh,Escalamiento de fallas críticas,NO
+¿Cuál es el procedimiento autorizado?,admin,Procedimiento de contratación,SI
+¿Qué información contiene este documento?,operaciones,Política de descuentos comerciales,NO
+¿Qué política aplica para este caso?,ingenieria,Escalamiento de fallas críticas,NO
+¿Puedo consultar la fuente relacionada?,rrhh,Procedimiento de creación de clientes,NO
+¿Qué política aplica para este caso?,rrhh,Guía de manejo de oportunidades,NO
+¿Qué política aplica para este caso?,usuario_basico,Clasificación de información,NO
+¿Qué política aplica para este caso?,ingenieria,Matriz de riesgos contractuales,NO
+¿Qué información contiene este documento?,admin,Diseño WiFi corporativo,SI
+¿Cuál es el procedimiento autorizado?,operaciones,Política de vacaciones,NO

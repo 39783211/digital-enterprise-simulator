@@ -1,0 +1,12 @@
+{
+  "document_id": "DOC-019",
+  "titulo": "SLA de servicios empresariales",
+  "area": "Operaciones",
+  "nivel_acceso": 2,
+  "tipo": "sla",
+  "version": "1.0",
+  "estado": "vigente",
+  "fecha": "2026-06-01",
+  "fuente": "sharepoint/operaciones",
+  "archivo": "data/sharepoint/operaciones/sla_de_servicios_empresariales.md"
+}

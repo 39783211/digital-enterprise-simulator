@@ -1,0 +1,12 @@
+{
+  "document_id": "DOC-002",
+  "titulo": "Política de descuentos comerciales",
+  "area": "Comercial",
+  "nivel_acceso": 3,
+  "tipo": "politica",
+  "version": "1.0",
+  "estado": "vigente",
+  "fecha": "2026-06-01",
+  "fuente": "sharepoint/comercial",
+  "archivo": "data/sharepoint/comercial/politica_de_descuentos_comerciales.md"
+}

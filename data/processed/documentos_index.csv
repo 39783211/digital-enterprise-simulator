@@ -1,0 +1,23 @@
+document_id,titulo,area,nivel_acceso,tipo,fuente,archivo
+DOC-001,Procedimiento de creación de clientes,Comercial,3,procedimiento,sharepoint/comercial,data/sharepoint/comercial/procedimiento_de_creacion_de_clientes.md
+DOC-002,Política de descuentos comerciales,Comercial,3,politica,sharepoint/comercial,data/sharepoint/comercial/politica_de_descuentos_comerciales.md
+DOC-003,Catálogo de servicios B2B,Comercial,3,catalogo,sharepoint/comercial,data/sharepoint/comercial/catalogo_de_servicios_b2b.md
+DOC-004,Guía de manejo de oportunidades,Comercial,3,guia,sharepoint/comercial,data/sharepoint/comercial/guia_de_manejo_de_oportunidades.md
+DOC-005,Política de vacaciones,Rrhh,4,politica,sharepoint/rrhh,data/sharepoint/rrhh/politica_de_vacaciones.md
+DOC-006,Beneficios empleados,Rrhh,4,politica,sharepoint/rrhh,data/sharepoint/rrhh/beneficios_empleados.md
+DOC-007,Procedimiento de contratación,Rrhh,4,procedimiento,sharepoint/rrhh,data/sharepoint/rrhh/procedimiento_de_contratacion.md
+DOC-008,Manual de onboarding,Rrhh,4,manual,sharepoint/rrhh,data/sharepoint/rrhh/manual_de_onboarding.md
+DOC-009,Contrato marco de servicios cloud,Juridica,5,contrato,sharepoint/juridica,data/sharepoint/juridica/contrato_marco_de_servicios_cloud.md
+DOC-010,NDA estándar,Juridica,5,contrato,sharepoint/juridica,data/sharepoint/juridica/nda_estandar.md
+DOC-011,Política de tratamiento de datos,Juridica,5,politica,sharepoint/juridica,data/sharepoint/juridica/politica_de_tratamiento_de_datos.md
+DOC-012,Matriz de riesgos contractuales,Juridica,5,matriz,sharepoint/juridica,data/sharepoint/juridica/matriz_de_riesgos_contractuales.md
+DOC-013,Manual SD-WAN,Ingenieria,3,manual,sharepoint/ingenieria,data/sharepoint/ingenieria/manual_sd-wan.md
+DOC-014,Diseño WiFi corporativo,Ingenieria,3,manual,sharepoint/ingenieria,data/sharepoint/ingenieria/diseno_wifi_corporativo.md
+DOC-015,Arquitectura cloud híbrida,Ingenieria,3,arquitectura,sharepoint/ingenieria,data/sharepoint/ingenieria/arquitectura_cloud_hibrida.md
+DOC-016,Guía de ciberseguridad,Ingenieria,3,guia,sharepoint/ingenieria,data/sharepoint/ingenieria/guia_de_ciberseguridad.md
+DOC-017,Procedimiento de atención de incidentes,Operaciones,2,procedimiento,sharepoint/operaciones,data/sharepoint/operaciones/procedimiento_de_atencion_de_incidentes.md
+DOC-018,Escalamiento de fallas críticas,Operaciones,2,procedimiento,sharepoint/operaciones,data/sharepoint/operaciones/escalamiento_de_fallas_criticas.md
+DOC-019,SLA de servicios empresariales,Operaciones,2,sla,sharepoint/operaciones,data/sharepoint/operaciones/sla_de_servicios_empresariales.md
+DOC-020,Política de accesos,Ti Seguridad,5,politica,sharepoint/ti_seguridad,data/sharepoint/ti_seguridad/politica_de_accesos.md
+DOC-021,Clasificación de información,Ti Seguridad,5,politica,sharepoint/ti_seguridad,data/sharepoint/ti_seguridad/clasificacion_de_informacion.md
+DOC-022,Procedimiento de gestión de usuarios,Ti Seguridad,5,procedimiento,sharepoint/ti_seguridad,data/sharepoint/ti_seguridad/procedimiento_de_gestion_de_usuarios.md

@@ -1,0 +1,9 @@
+rol,nivel_acceso,descripcion
+admin,5,Acceso total
+direccion,5,Acceso ejecutivo
+juridica,5,Contratos y documentos legales
+rrhh,4,Información de empleados y políticas laborales
+comercial,3,"Clientes, propuestas y oportunidades"
+ingenieria,3,Documentación técnica
+operaciones,2,Procedimientos operativos
+usuario_basico,1,Información general

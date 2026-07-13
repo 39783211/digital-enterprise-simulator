@@ -1,0 +1,41 @@
+actividad_id,opp_id,tipo,fecha,estado
+ACT001,OPP001,Demo,2026-07-12,Completada
+ACT002,OPP027,Propuesta enviada,2026-08-01,Completada
+ACT003,OPP011,Llamada,2026-08-06,Pendiente
+ACT004,OPP024,Demo,2026-08-03,Pendiente
+ACT005,OPP004,Reunión,2026-07-02,Completada
+ACT006,OPP019,Llamada,2026-07-22,Completada
+ACT007,OPP015,Llamada,2026-08-21,Pendiente
+ACT008,OPP028,Reunión,2026-07-27,Completada
+ACT009,OPP015,Correo,2026-07-09,Pendiente
+ACT010,OPP017,Correo,2026-08-18,Completada
+ACT011,OPP008,Correo,2026-08-21,Pendiente
+ACT012,OPP003,Correo,2026-07-30,Pendiente
+ACT013,OPP018,Reunión,2026-07-09,Completada
+ACT014,OPP016,Llamada,2026-08-03,Pendiente
+ACT015,OPP001,Correo,2026-08-20,Completada
+ACT016,OPP002,Llamada,2026-07-11,Completada
+ACT017,OPP025,Correo,2026-07-20,Completada
+ACT018,OPP029,Propuesta enviada,2026-07-30,Completada
+ACT019,OPP017,Demo,2026-07-24,Completada
+ACT020,OPP009,Demo,2026-08-01,Completada
+ACT021,OPP026,Llamada,2026-07-01,Completada
+ACT022,OPP024,Propuesta enviada,2026-07-20,Pendiente
+ACT023,OPP004,Propuesta enviada,2026-07-16,Completada
+ACT024,OPP008,Llamada,2026-08-13,Pendiente
+ACT025,OPP013,Correo,2026-08-09,Completada
+ACT026,OPP027,Correo,2026-07-31,Pendiente
+ACT027,OPP004,Correo,2026-08-03,Pendiente
+ACT028,OPP030,Llamada,2026-08-04,Pendiente
+ACT029,OPP005,Correo,2026-08-15,Completada
+ACT030,OPP018,Reunión,2026-07-15,Completada
+ACT031,OPP011,Correo,2026-07-12,Completada
+ACT032,OPP004,Propuesta enviada,2026-08-23,Completada
+ACT033,OPP011,Reunión,2026-08-05,Pendiente
+ACT034,OPP006,Correo,2026-07-26,Pendiente
+ACT035,OPP020,Reunión,2026-07-18,Pendiente
+ACT036,OPP014,Reunión,2026-08-13,Pendiente
+ACT037,OPP021,Reunión,2026-08-05,Pendiente
+ACT038,OPP023,Reunión,2026-07-28,Pendiente
+ACT039,OPP017,Correo,2026-08-22,Pendiente
+ACT040,OPP013,Correo,2026-07-13,Pendiente

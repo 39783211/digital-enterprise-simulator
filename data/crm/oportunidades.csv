@@ -1,0 +1,31 @@
+﻿opp_id,cliente_id,producto,valor_estimado,etapa,probabilidad,cierre_estimado
+OPP001,C010,SD-WAN,330000000,Diagnóstico,35,2026-10-31
+OPP002,C017,Ciberseguridad Administrada,70000000,Cierre perdido,0,2026-11-29
+OPP003,C015,Ciberseguridad Administrada,280000000,Cierre ganado,100,2026-11-10
+OPP004,C007,Ciberseguridad Administrada,220000000,Identificación,15,2026-10-14
+OPP005,C001,Ciberseguridad Administrada,570000000,Diagnóstico,35,2026-10-02
+OPP006,C016,Telefonía IP,100000000,Identificación,15,2026-10-19
+OPP007,C011,SD-WAN,220000000,Negociación,80,2026-08-14
+OPP008,C006,Cloud Backup,490000000,Cierre perdido,0,2026-10-18
+OPP009,C009,WiFi Corporativo,90000000,Negociación,80,2026-09-21
+OPP010,C001,Internet Dedicado,70000000,Diagnóstico,35,2026-10-18
+OPP011,C010,Internet Dedicado,300000000,Negociación,80,2026-08-27
+OPP012,C005,Cloud Backup,560000000,Cierre perdido,0,2026-09-30
+OPP013,C014,Telefonía IP,100000000,Diagnóstico,35,2026-09-22
+OPP014,C014,WiFi Corporativo,240000000,Diagnóstico,35,2026-08-28
+OPP015,C011,Ciberseguridad Administrada,340000000,Cierre perdido,0,2026-11-22
+OPP016,C017,Telefonía IP,400000000,Diagnóstico,35,2026-10-21
+OPP017,C004,Data Center,110000000,Cierre ganado,100,2026-09-18
+OPP018,C017,Ciberseguridad Administrada,190000000,Cierre ganado,100,2026-11-23
+OPP019,C006,Ciberseguridad Administrada,480000000,Identificación,15,2026-08-04
+OPP020,C013,Ciberseguridad Administrada,220000000,Diagnóstico,35,2026-11-01
+OPP021,C014,Data Center,110000000,Cierre perdido,0,2026-11-18
+OPP022,C009,WiFi Corporativo,510000000,Cierre ganado,100,2026-08-22
+OPP023,C018,SD-WAN,330000000,Cierre perdido,0,2026-11-05
+OPP024,C011,SD-WAN,550000000,Cierre ganado,100,2026-11-14
+OPP025,C015,Data Center,180000000,Propuesta,60,2026-10-16
+OPP026,C015,WiFi Corporativo,280000000,Identificación,15,2026-09-07
+OPP027,C012,Cloud Backup,280000000,Identificación,15,2026-10-01
+OPP028,C001,Data Center,410000000,Negociación,80,2026-08-17
+OPP029,C001,Ciberseguridad Administrada,540000000,Cierre perdido,0,2026-10-29
+OPP030,C009,Data Center,130000000,Propuesta,60,2026-11-12

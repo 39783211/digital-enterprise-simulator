@@ -1,0 +1,12 @@
+{
+  "document_id": "DOC-006",
+  "titulo": "Beneficios empleados",
+  "area": "Rrhh",
+  "nivel_acceso": 4,
+  "tipo": "politica",
+  "version": "1.0",
+  "estado": "vigente",
+  "fecha": "2026-06-01",
+  "fuente": "sharepoint/rrhh",
+  "archivo": "data/sharepoint/rrhh/beneficios_empleados.md"
+}

@@ -1,0 +1,15 @@
+rol,area_documental,puede_leer,puede_descargar
+admin,todas,SI,SI
+direccion,todas,SI,SI
+juridica,juridica,SI,NO
+juridica,intranet,SI,NO
+rrhh,rrhh,SI,NO
+rrhh,intranet,SI,NO
+comercial,comercial,SI,NO
+comercial,crm,SI,NO
+comercial,intranet,SI,NO
+ingenieria,ingenieria,SI,NO
+ingenieria,intranet,SI,NO
+operaciones,operaciones,SI,NO
+operaciones,intranet,SI,NO
+usuario_basico,intranet,SI,NO

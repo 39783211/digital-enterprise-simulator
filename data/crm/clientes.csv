@@ -1,0 +1,21 @@
+cliente_id,nombre,sector,tamano,ciudad,gerente_comercial,estado
+C001,Banco Andino,Financiero,Grande,Bogotá,Carlos Rojas,Activo
+C002,Clínica Vida,Salud,Mediana,Bogotá,Carlos Rojas,Activo
+C003,RetailMax,Retail,Grande,Medellín,María Gómez,Prospecto
+C004,Logística Norte,Logística,Grande,Barranquilla,María Gómez,Activo
+C005,EduGlobal,Educación,Mediana,Cali,Carlos Rojas,Activo
+C006,Cliente Demo 6,Retail,Grande,Medellín,Carlos Rojas,Prospecto
+C007,Cliente Demo 7,Educación,Pequeña,Barranquilla,Carlos Rojas,Prospecto
+C008,Cliente Demo 8,Educación,Grande,Barranquilla,Carlos Rojas,Prospecto
+C009,Cliente Demo 9,Gobierno,Mediana,Bucaramanga,Carlos Rojas,Activo
+C010,Cliente Demo 10,Retail,Mediana,Bucaramanga,Carlos Rojas,Prospecto
+C011,Cliente Demo 11,Educación,Grande,Bogotá,Carlos Rojas,Activo
+C012,Cliente Demo 12,Manufactura,Pequeña,Barranquilla,María Gómez,Activo
+C013,Cliente Demo 13,Educación,Grande,Cali,María Gómez,Prospecto
+C014,Cliente Demo 14,Manufactura,Pequeña,Cali,María Gómez,Prospecto
+C015,Cliente Demo 15,Gobierno,Mediana,Bogotá,María Gómez,Prospecto
+C016,Cliente Demo 16,Salud,Grande,Medellín,María Gómez,Prospecto
+C017,Cliente Demo 17,Financiero,Grande,Pereira,María Gómez,Prospecto
+C018,Cliente Demo 18,Educación,Grande,Pereira,Carlos Rojas,Activo
+C019,Cliente Demo 19,Energía,Mediana,Bogotá,Carlos Rojas,Prospecto
+C020,Cliente Demo 20,Educación,Grande,Barranquilla,María Gómez,Activo

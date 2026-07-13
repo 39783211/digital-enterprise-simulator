@@ -1,0 +1,12 @@
+{
+  "document_id": "DOC-003",
+  "titulo": "Catálogo de servicios B2B",
+  "area": "Comercial",
+  "nivel_acceso": 3,
+  "tipo": "catalogo",
+  "version": "1.0",
+  "estado": "vigente",
+  "fecha": "2026-06-01",
+  "fuente": "sharepoint/comercial",
+  "archivo": "data/sharepoint/comercial/catalogo_de_servicios_b2b.md"
+}

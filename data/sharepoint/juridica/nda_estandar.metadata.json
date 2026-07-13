@@ -1,0 +1,12 @@
+{
+  "document_id": "DOC-010",
+  "titulo": "NDA estándar",
+  "area": "Juridica",
+  "nivel_acceso": 5,
+  "tipo": "contrato",
+  "version": "1.0",
+  "estado": "vigente",
+  "fecha": "2026-06-01",
+  "fuente": "sharepoint/juridica",
+  "archivo": "data/sharepoint/juridica/nda_estandar.md"
+}

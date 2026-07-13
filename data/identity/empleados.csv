@@ -1,0 +1,31 @@
+employee_id,nombre,correo,area,cargo,jefe,nivel_acceso,estado,rol
+E000,Valeria Méndez,valeria.mendez@novatel.com,Dirección General,CEO,,5,Activo,direccion
+E001,Ana Torres,ana.torres@novatel.com,Recursos Humanos,Directora RRHH,E000,4,Activo,rrhh
+E002,Carlos Rojas,carlos.rojas@novatel.com,Comercial,Gerente Comercial,E000,3,Activo,comercial
+E003,Laura Peña,laura.pena@novatel.com,Jurídica,Abogada Senior,E000,5,Activo,juridica
+E004,Andrés Mora,andres.mora@novatel.com,Ingeniería,Arquitecto Preventa,E002,3,Activo,ingenieria
+E005,María Gómez,maria.gomez@novatel.com,Comercial,Ejecutiva Comercial,E002,3,Activo,comercial
+E006,Felipe Castro,felipe.castro@novatel.com,Operaciones,Coordinador NOC,E000,2,Activo,operaciones
+E007,Sofía Ramírez,sofia.ramirez@novatel.com,TI / Seguridad,Analista IAM,E000,5,Activo,admin
+E008,Lucía Reyes,lucia.reyes@novatel.com,Comercial,Ejecutivo Comercial,E002,3,Activo,comercial
+E009,Santiago Reyes,santiago.reyes@novatel.com,Operaciones,Analista de Operaciones,E006,2,Activo,operaciones
+E010,Elena Acosta,elena.acosta@novatel.com,Jurídica,Analista Jurídico,E003,5,Activo,juridica
+E011,Sebastián Hernández,sebastian.hernandez@novatel.com,Operaciones,Analista de Operaciones,E006,2,Activo,operaciones
+E012,Paula Navarro,paula.navarro@novatel.com,Operaciones,Analista de Operaciones,E006,2,Activo,operaciones
+E013,Mateo Rincón,mateo.rincon@novatel.com,TI / Seguridad,Especialista Seguridad,E007,5,Activo,admin
+E014,Santiago Vargas,santiago.vargas@novatel.com,Servicio al Cliente,Analista de Servicio,E006,2,Activo,usuario_basico
+E015,Sebastián Ortiz,sebastian.ortiz@novatel.com,Servicio al Cliente,Analista de Servicio,E006,2,Activo,usuario_basico
+E016,Ricardo Reyes,ricardo.reyes@novatel.com,Jurídica,Analista Jurídico,E003,5,Activo,juridica
+E017,Jorge Castillo,jorge.castillo@novatel.com,Comercial,Ejecutivo Comercial,E002,3,Activo,comercial
+E018,Juliana Hernández,juliana.hernandez@novatel.com,Jurídica,Analista Jurídico,E003,5,Activo,juridica
+E019,Juan Vargas,juan.vargas@novatel.com,TI / Seguridad,Especialista Seguridad,E007,5,Activo,admin
+E020,Paula Mejía,paula.mejia@novatel.com,Recursos Humanos,Analista RRHH,E001,4,Activo,rrhh
+E021,Tomás Castillo,tomas.castillo@novatel.com,Operaciones,Analista de Operaciones,E006,2,Activo,operaciones
+E022,Álvaro Navarro,alvaro.navarro@novatel.com,Operaciones,Analista de Operaciones,E006,2,Activo,operaciones
+E023,Daniela Castillo,daniela.castillo@novatel.com,Servicio al Cliente,Analista de Servicio,E006,2,Activo,usuario_basico
+E024,Álvaro Cruz,alvaro.cruz@novatel.com,Servicio al Cliente,Analista de Servicio,E006,2,Activo,usuario_basico
+E025,Claudia Acosta,claudia.acosta@novatel.com,Recursos Humanos,Analista RRHH,E001,4,Activo,rrhh
+E026,Tomás Ortiz,tomas.ortiz@novatel.com,Recursos Humanos,Analista RRHH,E001,4,Activo,rrhh
+E027,Daniela Pardo,daniela.pardo@novatel.com,Preventa,Consultor Preventa,E004,3,Activo,ingenieria
+E028,Juliana Pardo,juliana.pardo@novatel.com,Ingeniería,Ingeniero de Soluciones,E004,3,Activo,ingenieria
+E029,Paula López,paula.lopez@novatel.com,Recursos Humanos,Analista RRHH,E001,4,Activo,rrhh

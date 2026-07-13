@@ -1,0 +1,12 @@
+{
+  "document_id": "DOC-021",
+  "titulo": "Clasificación de información",
+  "area": "Ti Seguridad",
+  "nivel_acceso": 5,
+  "tipo": "politica",
+  "version": "1.0",
+  "estado": "vigente",
+  "fecha": "2026-06-01",
+  "fuente": "sharepoint/ti_seguridad",
+  "archivo": "data/sharepoint/ti_seguridad/clasificacion_de_informacion.md"
+}
