@@ -3,3 +3,4 @@ faker
 elasticsearch
 python-dotenv
 openai
+elasticsearch>=8.17,<9
