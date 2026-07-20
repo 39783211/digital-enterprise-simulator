@@ -1,27 +1,24 @@
 from pathlib import Path
 import csv
 
-from domains.models.knowledge_document import KnowledgeDocument
-from loaders.base_loader import  BaseLoader
+from src.rag.loaders.base_loader import BaseLoader
+from src.domains.models.knowledge_document import KnowledgeDocument
+
 
 class Csv_loader(BaseLoader):
-    '''
+    """
     Loader encargado de cargar documentos almacenados en archivos CSV.
 
-    Cada fila del CSV se transforma en un KnowledgeDocument independiente,
-    permitiendo que el sistema RAG recupere información con mayor precisión.
-    '''
-    def __init__(self, path):
-        '''
-        Inicializa el loader indicando la carpeta que contiene
-        los archivos CSV.
-        '''
+    Cada fila del CSV se transforma en un KnowledgeDocument independiente.
+    """
+
+    def __init__(self, path: Path):
         super().__init__(path)
 
     def load(self):
-        '''
+        """
         Carga todos los archivos CSV de la carpeta indicada.
-        '''
+        """
         documents = []
 
         csv_files = self._get_csv_files()
@@ -29,71 +26,92 @@ class Csv_loader(BaseLoader):
         for file_path in csv_files:
             documents.extend(
                 self._load_csv(file_path)
-        )
+            )
 
         return documents
 
-    def _load_csv(self, file_path):
-        '''
-        Convierte todas las filas de un archivo CSV en documentos.
-        '''
-        documents = []
+    def _get_csv_files(self):
+        """
+        Obtiene todos los archivos CSV de la carpeta y subcarpetas.
+        """
+        return list(self._path.rglob("*.csv"))
 
+    def _load_csv(self, file_path: Path):
+        """
+        Convierte todas las filas de un archivo CSV en documentos.
+        """
+        documents = []
         rows = self._read_csv(file_path)
 
-        for row in rows:
-
-            content = self._convert_row_to_text(row)
+        for row_index, row in enumerate(rows):
+            content = self._row_to_text(row)
 
             id_key = next(
-            (key for key in row if key.endswith("_id")),
-            None
+                (
+                    key
+                    for key in row
+                    if key.endswith("_id")
+                ),
+                None,
             )
 
-        document_id = row.get(id_key, file_path.stem)
-
-        title = row.get(
-            "nombre",
-            row.get("descripcion", document_id)
-        )
-
-        metadata = {
-            "source": file_path.stem
-        }
-
-        documents.append(
-            KnowledgeDocument(
-                id=document_id,
-                title=title,
-                content=content,
-                metadata=metadata,
+            document_id = (
+                row.get(id_key)
+                if id_key
+                else f"{file_path.stem}_{row_index}"
             )
-        )
+
+            title = row.get(
+                "nombre",
+                row.get(
+                    "descripcion",
+                    str(document_id),
+                ),
+            )
+
+            metadata = {
+                "source": file_path.stem,
+                "file_name": file_path.name,
+                "row_index": row_index,
+            }
+
+            documents.append(
+                KnowledgeDocument(
+                    id=str(document_id),
+                    title=str(title),
+                    content=content,
+                    metadata=metadata,
+                )
+            )
 
         return documents
-    
-    def _read_csv(self, file_path):
-        '''
-        Lee un archivo CSV y devuelve sus filas como una lista de diccionarios.
-        '''
+
+    def _read_csv(self, file_path: Path):
+        """
+        Lee un CSV y devuelve sus filas como diccionarios.
+        """
         with file_path.open(
-            mode = 'r',
-            encoding = 'utf-8',
-            newline = ''
+            mode="r",
+            encoding="utf-8-sig",
+            newline="",
         ) as csv_file:
-
             reader = csv.DictReader(csv_file)
-
             return list(reader)
-    def _row_to_text(self, row):
-        '''
-         Convierte una fila del CSV en un texto estructurado.
-        '''
-        lines = []
-        for key, value in row:
-            key = key.replace('_', ' ').capitalize()
-            lines.append(f'{key}: {value}')
 
-        return '\n'.join(lines)
-        
-    
+    def _row_to_text(self, row):
+        """
+        Convierte una fila del CSV en texto estructurado.
+        """
+        lines = []
+
+        for key, value in row.items():
+            readable_key = key.replace(
+                "_",
+                " ",
+            ).capitalize()
+
+            lines.append(
+                f"{readable_key}: {value}"
+            )
+
+        return "\n".join(lines)

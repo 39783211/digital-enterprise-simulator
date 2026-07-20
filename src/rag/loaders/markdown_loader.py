@@ -1,16 +1,17 @@
 from pathlib import Path
 import json
 
-from rag.loaders.base_loader import BaseLoader
-from domains.models.knowledge_document import KnowledgeDocument
+from src.rag.loaders.base_loader import BaseLoader
+from src.domains.models.knowledge_document import KnowledgeDocument
+
 
 class Markdown_loader(BaseLoader):
-    '''
+    """
     Cargador de documentos en formato Markdown.
 
     Se encarga de recorrer una carpeta, leer los archivos Markdown
     y convertirlos en documentos del dominio.
-    '''
+    """
 
     def __init__(self, path: Path):
         '''

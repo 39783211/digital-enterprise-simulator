@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from domains.models.knowledge_chunk import Knowledge_chunk
+from src.domains.models.knowledge_chunk import Knowledge_chunk
 
 
 class BaseEmbeddingModel(ABC):

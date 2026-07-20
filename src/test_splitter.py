@@ -1,9 +1,13 @@
 from pathlib import Path
 
-from rag.loaders.markdown_loader import Markdown_loader
-from rag.text_splitter.recursive_splitter import Recursive_text_splitter
+from src.rag.loaders.markdown_loader import Markdown_loader
+from src.rag.text_splitter.recursive_splitter import Recursive_text_splitter
 
-markdown_loader = Markdown_loader(Path("../data/sharepoint"))
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+DATA_PATH = BASE_DIR / "data" / "sharepoint"
+
+markdown_loader = Markdown_loader(DATA_PATH)
 
 documents = markdown_loader.load()
 
@@ -13,11 +17,6 @@ splitter = Recursive_text_splitter(
 )
 
 chunks = splitter.split(documents)
-
-print(f"Documentos: {len(documents)}")
-print(f"Chunks: {len(chunks)}")
-
-chunk = chunks[0]
 
 print(f"Documentos cargados: {len(documents)}")
 print(f"Chunks generados: {len(chunks)}")
