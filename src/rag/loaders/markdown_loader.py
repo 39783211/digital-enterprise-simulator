@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 import json
 
@@ -39,15 +40,48 @@ class Markdown_loader(BaseLoader):
         '''
         return list(self._path.rglob("*.md"))
     
-    def _load_document(self, file_path: Path) :
-        '''
-        Construye un KnowledgeDocument a partir de un archivo Markdown.
-        '''
+    def _load_document(
+        self,
+        file_path: Path,
+    ):
+        """
+        Construye un KnowledgeDocument a partir
+        de un archivo Markdown.
+        """
+
         content = self._read_markdown(file_path)
         metadata = self._read_metadata(file_path)
 
-        document_id = metadata.pop('document_id', file_path.stem)
-        title = metadata.pop('titulo', file_path.stem)
+        metadata_document_id = metadata.pop(
+            "document_id",
+            file_path.stem,
+        )
+
+        title = metadata.pop(
+                "titulo",
+                file_path.stem,
+            )
+
+        ruta_normalizada = str(
+            file_path.resolve()
+        ).replace("\\", "/")
+
+        ruta_hash = hashlib.sha256(
+            ruta_normalizada.encode("utf-8")
+        ).hexdigest()[:12]
+
+        document_id = (
+            f"{metadata_document_id}_"
+            f"{ruta_hash}"
+        )
+
+        metadata["original_document_id"] = (
+            metadata_document_id
+        )
+
+        metadata["ruta_archivo"] = (
+            ruta_normalizada
+        )
 
         return KnowledgeDocument(
             id=document_id,

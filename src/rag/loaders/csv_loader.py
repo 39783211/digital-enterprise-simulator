@@ -55,10 +55,14 @@ class Csv_loader(BaseLoader):
                 None,
             )
 
-            document_id = (
+            base_id = (
                 row.get(id_key)
-                if id_key
-                else f"{file_path.stem}_{row_index}"
+                if id_key and row.get(id_key)
+                else str(row_index)
+            )
+
+            document_id = (
+                f"{file_path.stem}_{base_id}"
             )
 
             title = row.get(

@@ -11,15 +11,17 @@ Este módulo:
 
 from elasticsearch import helpers
 
-from src.search.document_loader import (
-    cargar_todos_los_documentos,
-    validar_coleccion_documentos,
-)
+from pathlib import Path
+
+from src.rag.ingest import generar_chunks
 from src.search.elastic_client import obtener_cliente
+
 
 
 INDEX_NAME = "enterprise_documents"
 
+BASE_DIR = Path(__file__).resolve().parents[2]
+DATA_PATH = BASE_DIR / "data"
 
 INDEX_CONFIG = {
     "settings": {
@@ -36,6 +38,19 @@ INDEX_CONFIG = {
     "mappings": {
         "dynamic": "strict",
         "properties": {
+        "chunk_id": {
+            "type": "keyword",
+        },
+        "chunk_index": {
+            "type": "integer",
+        },
+        "embedding": {
+            "type": "dense_vector",
+            "dims": 768,
+            "index": True,
+            "similarity": "cosine",
+        },
+
             "document_id": {
                 "type": "keyword",
             },
@@ -134,6 +149,65 @@ def crear_indice(
         f"Índice creado: {INDEX_NAME}"
     )
 
+def convertir_chunk_a_documento(chunk) -> dict:
+    """
+    Convierte un KnowledgeChunk al formato que
+    Elasticsearch espera.
+    """
+
+    metadata = chunk.metadata or {}
+
+    return {
+        "chunk_id": chunk.id,
+        "chunk_index": chunk.chunk_index,
+        "document_id": chunk.document_id,
+        "titulo": chunk.title,
+        "contenido": chunk.content,
+        "area": metadata.get("area", ""),
+        "nivel_acceso": int(
+            metadata.get("nivel_acceso", 1)
+        ),
+        "tipo": metadata.get(
+            "tipo",
+            "documento",
+        ),
+        "version": str(
+            metadata.get(
+                "version",
+                "1.0",
+            )
+        ),
+        "estado": metadata.get(
+            "estado",
+            "vigente",
+        ),
+        "fecha": metadata.get(
+            "fecha",
+            None,
+        ),
+        "fuente": metadata.get(
+            "fuente",
+            metadata.get(
+                "source",
+                "",
+            ),
+        ),
+        "archivo": metadata.get(
+            "archivo",
+            metadata.get(
+                "file_name",
+                "",
+            ),
+        ),
+        "ruta_archivo": metadata.get(
+            "ruta_archivo",
+            metadata.get(
+                "archivo",
+                "",
+            ),
+        ),
+        "embedding": chunk.embedding,
+    }
 
 def preparar_acciones(
     documentos: list[dict],
@@ -146,60 +220,76 @@ def preparar_acciones(
         yield {
             "_op_type": "index",
             "_index": INDEX_NAME,
-            "_id": documento["document_id"],
+            "_id": documento["chunk_id"],
             "_source": documento,
         }
 
 
 def indexar_documentos() -> int:
     """
-    Carga, valida e indexa todos los documentos.
+    Genera chunks mediante el pipeline RAG
+    y los indexa en Elasticsearch.
     """
 
     cliente = obtener_cliente()
 
-    if not indice_existe():
-        crear_indice()
+    crear_indice(recrear=True)
 
-    documentos = cargar_todos_los_documentos()
+    chunks = generar_chunks(DATA_PATH)
 
-    validos, invalidos = (
-        validar_coleccion_documentos(
-            documentos
+    documentos = [
+        convertir_chunk_a_documento(chunk)
+        for chunk in chunks
+    ]
+
+    print(f"Chunks recibidos: {len(documentos)}")
+
+    if documentos:
+        print("\nPrimer chunk convertido:")
+        print(documentos[0])
+
+    validos = [
+        documento
+        for documento in documentos
+        if (
+            documento.get("chunk_id")
+            and documento.get("document_id")
+            and documento.get("contenido", "").strip()
+            and documento.get("embedding") is not None
+            and len(documento["embedding"]) == 768
         )
-    )
+    ]
 
-    if invalidos:
+    cantidad_invalidos = len(documentos) - len(validos)
+
+    if cantidad_invalidos:
         print(
-            "\nNo se indexarán documentos inválidos:"
-        )
-
-        for documento in invalidos:
-            print(
-                f"\n{documento['document_id']} - "
-                f"{documento['titulo']}"
-            )
-
-            for error in documento["errores"]:
-                print(f"  - {error}")
-
-        raise ValueError(
-            f"Se encontraron "
-            f"{len(invalidos)} documentos inválidos."
+            f"\nChunks inválidos omitidos: "
+            f"{cantidad_invalidos}"
         )
 
     if not validos:
         print(
-            "No hay documentos válidos para indexar."
+            "No hay chunks válidos para indexar."
         )
         return 0
 
+    ids = [doc["chunk_id"] for doc in validos]
+
+    print(f"Chunks generados: {len(ids)}")
+    print(f"IDs únicos: {len(set(ids))}")
+    
     exitosos, errores = helpers.bulk(
         cliente,
         preparar_acciones(validos),
         refresh="wait_for",
         raise_on_error=False,
         raise_on_exception=False,
+    )
+
+    print(
+        f"\nChunks indexados correctamente: "
+        f"{exitosos}"
     )
 
     if errores:
@@ -213,6 +303,37 @@ def indexar_documentos() -> int:
 
     return exitosos
 
+from collections import Counter
+
+chunks = generar_chunks(DATA_PATH)
+
+documentos = [
+    convertir_chunk_a_documento(chunk)
+    for chunk in chunks
+]
+
+ids = [
+    documento["chunk_id"]
+    for documento in documentos
+]
+
+conteo_ids = Counter(ids)
+
+duplicados = {
+    chunk_id: cantidad
+    for chunk_id, cantidad in conteo_ids.items()
+    if cantidad > 1
+}
+
+print(f"Chunks generados: {len(ids)}")
+print(f"IDs únicos: {len(set(ids))}")
+print(f"IDs duplicados: {len(duplicados)}")
+
+for chunk_id, cantidad in duplicados.items():
+    print(
+        f"Duplicado: {chunk_id} "
+        f"({cantidad} veces)"
+    )
 
 def contar_documentos() -> int:
     """Cuenta los documentos presentes en el índice."""
