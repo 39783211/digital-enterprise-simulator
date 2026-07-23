@@ -5,8 +5,8 @@ que este módulo delega la puntuación léxica al motor en lugar de reimplementa
 BM25 localmente.
 """
 
-from src.retrieval.elasticsearch_client import obtener_cliente
-from src.retrieval.index_manager import INDEX_NAME
+from src.search.elastic_client import obtener_cliente
+from src.search.index_manager import INDEX_NAME
 
 CAMPOS_METADATA = ("document_id", "titulo", "area", "nivel_acceso", "tipo", "version", "estado", "fecha", "fuente", "archivo")
 
