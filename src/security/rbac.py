@@ -60,12 +60,20 @@ def puede_leer_area(usuario_buscado: str, area: str) -> bool:
         return False
 
     permisos = obtener_permisos_rol(rol)
+    area_solicitada = area.strip().lower()
 
     for permiso in permisos:
+        area_permiso = str(
+            permiso.get("area_documental", "")
+        ).strip().lower()
+
+        puede_leer = str(
+            permiso.get("puede_leer", "")
+        ).strip().upper()
 
         if (
-            permiso["area_documental"].lower() == area.lower()
-            and permiso["puede_leer"] == "SI"
+            area_permiso in {area_solicitada, "todas"}
+            and puede_leer == "SI"
         ):
             return True
 
@@ -73,18 +81,32 @@ def puede_leer_area(usuario_buscado: str, area: str) -> bool:
 
 def puede_descargar_area(usuario_buscado: str, area: str) -> bool:
 
+    """
+    Determina si un usuario puede descargar documentos
+    de un área.
+
+    El valor 'todas' concede acceso a cualquier área.
+    """
     rol = obtener_rol(usuario_buscado)
 
     if rol is None:
         return False
 
     permisos = obtener_permisos_rol(rol)
+    area_solicitada = area.strip().lower()
 
     for permiso in permisos:
+        area_permiso = str(
+            permiso.get("area_documental", "")
+        ).strip().lower()
+
+        puede_descargar = str(
+            permiso.get("puede_descargar", "")
+        ).strip().upper()
 
         if (
-            permiso["area_documental"].lower() == area.lower()
-            and permiso["puede_descargar"] == "SI"
+            area_permiso in {area_solicitada, "todas"}
+            and puede_descargar == "SI"
         ):
             return True
 
