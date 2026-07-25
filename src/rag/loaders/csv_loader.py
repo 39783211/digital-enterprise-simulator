@@ -4,6 +4,14 @@ import csv
 from src.rag.loaders.base_loader import BaseLoader
 from src.domains.models.knowledge_document import KnowledgeDocument
 
+CSV_EXCLUIDOS = {
+    "respuestas_esperadas.csv",
+    "preguntas.csv",
+    "preguntas_prueba.csv",
+    "evaluacion.csv",
+    "documentos_index.csv",
+    "accesos_rbac.csv",
+}
 
 class Csv_loader(BaseLoader):
     """
@@ -32,9 +40,23 @@ class Csv_loader(BaseLoader):
 
     def _get_csv_files(self):
         """
-        Obtiene todos los archivos CSV de la carpeta y subcarpetas.
+        Obtiene todos los archivos CSV excepto
+        los utilizados para evaluación.
         """
-        return list(self._path.rglob("*.csv"))
+
+        archivos = []
+
+        for archivo in self._path.rglob("*.csv"):
+
+            if archivo.name.lower() in CSV_EXCLUIDOS:
+                print(
+                    f"CSV omitido: {archivo.name}"
+                )
+                continue
+
+            archivos.append(archivo)
+
+        return archivos
 
     def _load_csv(self, file_path: Path):
         """

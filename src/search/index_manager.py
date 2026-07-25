@@ -9,19 +9,20 @@ Este módulo:
 - permite contar y eliminar el índice.
 """
 
-from elasticsearch import helpers
-
+from collections import Counter
 from pathlib import Path
+
+from elasticsearch import helpers
 
 from src.rag.ingest import generar_chunks
 from src.search.elastic_client import obtener_cliente
-
 
 
 INDEX_NAME = "enterprise_documents"
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 DATA_PATH = BASE_DIR / "data"
+
 
 INDEX_CONFIG = {
     "settings": {
@@ -38,19 +39,18 @@ INDEX_CONFIG = {
     "mappings": {
         "dynamic": "strict",
         "properties": {
-        "chunk_id": {
-            "type": "keyword",
-        },
-        "chunk_index": {
-            "type": "integer",
-        },
-        "embedding": {
-            "type": "dense_vector",
-            "dims": 768,
-            "index": True,
-            "similarity": "cosine",
-        },
-
+            "chunk_id": {
+                "type": "keyword",
+            },
+            "chunk_index": {
+                "type": "integer",
+            },
+            "embedding": {
+                "type": "dense_vector",
+                "dims": 768,
+                "index": True,
+                "similarity": "cosine",
+            },
             "document_id": {
                 "type": "keyword",
             },
@@ -96,7 +96,9 @@ INDEX_CONFIG = {
 
 
 def indice_existe() -> bool:
-    """Indica si el índice empresarial ya existe."""
+    """
+    Indica si el índice empresarial ya existe.
+    """
 
     cliente = obtener_cliente()
 
@@ -118,6 +120,7 @@ def crear_indice(
     """
 
     cliente = obtener_cliente()
+
     existe = cliente.indices.exists(
         index=INDEX_NAME,
     )
@@ -149,13 +152,24 @@ def crear_indice(
         f"Índice creado: {INDEX_NAME}"
     )
 
-def convertir_chunk_a_documento(chunk) -> dict:
+
+def convertir_chunk_a_documento(
+    chunk,
+) -> dict:
     """
-    Convierte un KnowledgeChunk al formato que
-    Elasticsearch espera.
+    Convierte un KnowledgeChunk al formato
+    esperado por Elasticsearch.
     """
 
     metadata = chunk.metadata or {}
+
+    fecha = metadata.get(
+        "fecha",
+        None,
+    )
+
+    if fecha == "":
+        fecha = None
 
     return {
         "chunk_id": chunk.id,
@@ -163,9 +177,15 @@ def convertir_chunk_a_documento(chunk) -> dict:
         "document_id": chunk.document_id,
         "titulo": chunk.title,
         "contenido": chunk.content,
-        "area": metadata.get("area", ""),
+        "area": metadata.get(
+            "area",
+            "",
+        ),
         "nivel_acceso": int(
-            metadata.get("nivel_acceso", 1)
+            metadata.get(
+                "nivel_acceso",
+                1,
+            )
         ),
         "tipo": metadata.get(
             "tipo",
@@ -181,10 +201,7 @@ def convertir_chunk_a_documento(chunk) -> dict:
             "estado",
             "vigente",
         ),
-        "fecha": metadata.get(
-            "fecha",
-            None,
-        ),
+        "fecha": fecha,
         "fuente": metadata.get(
             "fuente",
             metadata.get(
@@ -209,11 +226,53 @@ def convertir_chunk_a_documento(chunk) -> dict:
         "embedding": chunk.embedding,
     }
 
+
+def diagnosticar_ids_duplicados(
+    documentos: list[dict],
+) -> None:
+    """
+    Muestra cuántos chunk_id existen,
+    cuántos son únicos y cuáles están duplicados.
+    """
+
+    ids = [
+        documento["chunk_id"]
+        for documento in documentos
+    ]
+
+    conteo_ids = Counter(ids)
+
+    duplicados = {
+        chunk_id: cantidad
+        for chunk_id, cantidad in conteo_ids.items()
+        if cantidad > 1
+    }
+
+    print(
+        f"Chunks generados: {len(ids)}"
+    )
+
+    print(
+        f"IDs únicos: {len(set(ids))}"
+    )
+
+    print(
+        f"IDs duplicados: {len(duplicados)}"
+    )
+
+    for chunk_id, cantidad in duplicados.items():
+        print(
+            f"Duplicado: {chunk_id} "
+            f"({cantidad} veces)"
+        )
+
+
 def preparar_acciones(
     documentos: list[dict],
 ):
     """
-    Genera las acciones requeridas por helpers.bulk().
+    Genera las acciones requeridas
+    por helpers.bulk().
     """
 
     for documento in documentos:
@@ -225,46 +284,83 @@ def preparar_acciones(
         }
 
 
-def indexar_documentos() -> int:
+def validar_documentos(
+    documentos: list[dict],
+) -> list[dict]:
+    """
+    Filtra los documentos que cumplen
+    los requisitos mínimos de indexación.
+    """
+
+    validos = []
+
+    for documento in documentos:
+        embedding = documento.get(
+            "embedding"
+        )
+
+        es_valido = (
+            documento.get("chunk_id")
+            and documento.get("document_id")
+            and documento.get(
+                "contenido",
+                "",
+            ).strip()
+            and embedding is not None
+            and len(embedding) == 768
+        )
+
+        if es_valido:
+            validos.append(documento)
+
+    return validos
+
+
+def indexar_documentos(
+    recrear_indice: bool = True,
+) -> int:
     """
     Genera chunks mediante el pipeline RAG
     y los indexa en Elasticsearch.
+
+    Por defecto recrea el índice para evitar
+    conservar documentos de ejecuciones anteriores.
     """
 
     cliente = obtener_cliente()
 
-    crear_indice(recrear=True)
+    crear_indice(
+        recrear=recrear_indice,
+    )
 
-    chunks = generar_chunks(DATA_PATH)
+    chunks = generar_chunks(
+        DATA_PATH
+    )
 
     documentos = [
         convertir_chunk_a_documento(chunk)
         for chunk in chunks
     ]
 
-    print(f"Chunks recibidos: {len(documentos)}")
+    print(
+        f"Chunks recibidos: {len(documentos)}"
+    )
 
-    if documentos:
-        print("\nPrimer chunk convertido:")
-        print(documentos[0])
+    diagnosticar_ids_duplicados(
+        documentos
+    )
 
-    validos = [
-        documento
-        for documento in documentos
-        if (
-            documento.get("chunk_id")
-            and documento.get("document_id")
-            and documento.get("contenido", "").strip()
-            and documento.get("embedding") is not None
-            and len(documento["embedding"]) == 768
-        )
-    ]
+    validos = validar_documentos(
+        documentos
+    )
 
-    cantidad_invalidos = len(documentos) - len(validos)
+    cantidad_invalidos = (
+        len(documentos) - len(validos)
+    )
 
     if cantidad_invalidos:
         print(
-            f"\nChunks inválidos omitidos: "
+            f"Chunks inválidos omitidos: "
             f"{cantidad_invalidos}"
         )
 
@@ -274,11 +370,11 @@ def indexar_documentos() -> int:
         )
         return 0
 
-    ids = [doc["chunk_id"] for doc in validos]
+    print(
+        f"Chunks válidos para indexar: "
+        f"{len(validos)}"
+    )
 
-    print(f"Chunks generados: {len(ids)}")
-    print(f"IDs únicos: {len(set(ids))}")
-    
     exitosos, errores = helpers.bulk(
         cliente,
         preparar_acciones(validos),
@@ -288,55 +384,26 @@ def indexar_documentos() -> int:
     )
 
     print(
-        f"\nChunks indexados correctamente: "
+        f"Chunks indexados correctamente: "
         f"{exitosos}"
     )
 
     if errores:
         print(
-            f"\nErrores de indexación: "
+            f"Errores de indexación: "
             f"{len(errores)}"
         )
 
         for error in errores:
             print(error)
 
-    return exitosos
+    return int(exitosos)
 
-from collections import Counter
-
-chunks = generar_chunks(DATA_PATH)
-
-documentos = [
-    convertir_chunk_a_documento(chunk)
-    for chunk in chunks
-]
-
-ids = [
-    documento["chunk_id"]
-    for documento in documentos
-]
-
-conteo_ids = Counter(ids)
-
-duplicados = {
-    chunk_id: cantidad
-    for chunk_id, cantidad in conteo_ids.items()
-    if cantidad > 1
-}
-
-print(f"Chunks generados: {len(ids)}")
-print(f"IDs únicos: {len(set(ids))}")
-print(f"IDs duplicados: {len(duplicados)}")
-
-for chunk_id, cantidad in duplicados.items():
-    print(
-        f"Duplicado: {chunk_id} "
-        f"({cantidad} veces)"
-    )
 
 def contar_documentos() -> int:
-    """Cuenta los documentos presentes en el índice."""
+    """
+    Cuenta los chunks presentes en el índice.
+    """
 
     if not indice_existe():
         return 0
@@ -347,11 +414,15 @@ def contar_documentos() -> int:
         index=INDEX_NAME,
     )
 
-    return int(respuesta["count"])
+    return int(
+        respuesta["count"]
+    )
 
 
 def eliminar_indice() -> None:
-    """Elimina el índice empresarial si existe."""
+    """
+    Elimina el índice empresarial si existe.
+    """
 
     cliente = obtener_cliente()
 
@@ -372,16 +443,20 @@ def eliminar_indice() -> None:
     )
 
 
-if __name__ == "__main__":
-    print("=" * 60)
-    print("INDEXACIÓN DE DOCUMENTOS EMPRESARIALES")
-    print("=" * 60)
+def main() -> None:
+    """
+    Ejecuta el proceso completo de indexación.
+    """
 
-    crear_indice(
-        recrear=True,
+    print("=" * 60)
+    print(
+        "INDEXACIÓN DE DOCUMENTOS EMPRESARIALES"
     )
+    print("=" * 60)
 
-    total_indexados = indexar_documentos()
+    total_indexados = indexar_documentos(
+        recrear_indice=True,
+    )
 
     print(
         f"\nDocumentos indexados: "
@@ -398,3 +473,7 @@ if __name__ == "__main__":
     print(
         "\nProceso de indexación completado."
     )
+
+
+if __name__ == "__main__":
+    main()
