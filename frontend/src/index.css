@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* NovaTel Enterprise brand: deep telecom blue + violet AI accent */
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe6fe;
+  --color-brand-200: #bed0fd;
+  --color-brand-300: #91b0fb;
+  --color-brand-400: #5c86f6;
+  --color-brand-500: #3760ef;
+  --color-brand-600: #2340e3;
+  --color-brand-700: #1d31c9;
+  --color-brand-800: #1c2ba1;
+  --color-brand-900: #1b2a7f;
+  --color-brand-950: #0f1745;
+
+  --color-accent-50: #f5f1ff;
+  --color-accent-100: #ede4ff;
+  --color-accent-200: #dccdff;
+  --color-accent-300: #c1a6ff;
+  --color-accent-400: #a374ff;
+  --color-accent-500: #8846f7;
+  --color-accent-600: #7726e8;
+  --color-accent-700: #6519c9;
+  --color-accent-800: #5518a3;
+  --color-accent-900: #471784;
+
+  --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.10);
+  --shadow-float: 0 4px 12px rgba(15, 23, 42, 0.08), 0 16px 40px -12px rgba(15, 23, 42, 0.16);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-700 antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  .dark body {
+    @apply bg-slate-950 text-slate-300;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme(colors.slate.300) transparent;
+  }
+
+  .dark * {
+    scrollbar-color: theme(colors.slate.700) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-300 rounded-full;
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    @apply bg-slate-700;
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fade-in 0.25s ease-out both;
+  }
+
+  .animate-rise-in {
+    animation: rise-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 0.4;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .animate-pulse-dot {
+    animation: pulse-dot 1.1s ease-in-out infinite;
+  }
+}

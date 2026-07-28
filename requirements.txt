@@ -6,4 +6,6 @@ openai
 langchain-huggingface
 langchain-text-splitters
 sentence-transformers
+fastapi
+uvicorn[standard]
 

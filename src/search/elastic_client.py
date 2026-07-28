@@ -5,7 +5,10 @@ Cliente de conexión con Elasticsearch.
 from elasticsearch import Elasticsearch
 
 
-ELASTICSEARCH_URL = "http://localhost:9200"
+# "127.0.0.1" en vez de "localhost": en Windows, resolver "localhost" intenta
+# primero IPv6 (::1) y, si no hay nada escuchando ahí, tarda ~16s en hacer
+# fallback a IPv4 antes de fallar. Usar la IP evita ese retraso.
+ELASTICSEARCH_URL = "http://127.0.0.1:9200"
 
 
 def obtener_cliente() -> Elasticsearch:

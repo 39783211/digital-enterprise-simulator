@@ -7,7 +7,10 @@ from elasticsearch import Elasticsearch
 
 load_dotenv()
 
-ELASTICSEARCH_URL = os.getenv("ELASTICSEARCH_URL", "http://localhost:9200")
+# "127.0.0.1" en vez de "localhost": en Windows, resolver "localhost" intenta
+# primero IPv6 (::1) y, si no hay nada escuchando ahí, tarda ~16s en hacer
+# fallback a IPv4 antes de fallar. Usar la IP evita ese retraso.
+ELASTICSEARCH_URL = os.getenv("ELASTICSEARCH_URL", "http://127.0.0.1:9200")
 
 _client: Elasticsearch | None = None
 
