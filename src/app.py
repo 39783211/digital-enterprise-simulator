@@ -5,14 +5,15 @@ Expone sobre HTTP los módulos ya existentes del proyecto:
 
 - ``src/retrieval``: retrieval híbrido (BM25 + vectorial + RRF) y flujo RAG.
 - ``src/security``: RBAC sobre usuarios, roles y permisos, más auditoría.
+- ``src/analytics``: métricas ejecutivas para Knowb2 Insights.
 
-Ejecución (desde la raíz del proyecto, igual que los demás módulos):
+Ejecución desde la raíz del proyecto:
 
-    uvicorn src.app:app --reload
+    python -m uvicorn src.app:app --reload
 
 Documentación interactiva:
 
-    http://localhost:8000/docs
+    http://127.0.0.1:8000/docs
 """
 
 from csv import DictReader
@@ -21,7 +22,7 @@ from typing import Any, Literal
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-
+from src.analytics.dashboard_service import obtener_dashboard
 from src.retrieval.rag import responder
 from src.retrieval.retriever import hybrid_search
 from src.security.audit import AUDIT_PATH, registrar_acceso
@@ -548,6 +549,25 @@ def listar_auditoria(
         )
         for registro in recientes
     ]
+
+
+
+# ---------------------------------------------------------------------------
+# Endpoints: analítica
+# ---------------------------------------------------------------------------
+
+
+@app.get("/analytics/dashboard", tags=["Analytics"])
+def dashboard_analytics() -> dict[str, Any]:
+    """Devuelve las métricas ejecutivas de Knowb2 Insights."""
+
+    try:
+        return obtener_dashboard()
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"No fue posible obtener las métricas: {error}",
+        ) from error
 
 
 # ---------------------------------------------------------------------------
