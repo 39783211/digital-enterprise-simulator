@@ -1,6 +1,10 @@
 # Digital Enterprise Simulator
 
-Simulador de empresa ficticia para probar plataformas RAG empresariales con permisos, trazabilidad y gobierno de conocimiento.
+Plataforma de Inteligencia Empresarial basada en IA que simula el conocimiento corporativo de una empresa, aplicando RAG, control de acceso por roles (RBAC), trazabilidad y analítica de uso.
+
+## Objetivo
+
+Digital Enterprise Simulator recrea el entorno documental de una empresa para demostrar cómo un asistente empresarial puede responder preguntas utilizando documentación autorizada, respetando permisos de acceso y registrando toda la actividad para auditoría y gobierno del conocimiento.
 
 ## Empresa ficticia
 
@@ -58,16 +62,109 @@ Pregunta denegada:
 
 Puede consultar todo.
 
-## Siguiente paso técnico
+## Arquitectura
 
-Crear un pipeline de indexación hacia Elasticsearch con estos campos mínimos:
+                React
+                  │
+                  ▼
+             FastAPI API
+                  │
+      ┌───────────┼───────────┐
+      ▼           ▼           ▼
+   RBAC      Elasticsearch   OpenAI
+      │           │           │
+      └─────── RAG ───────────┘
+                  │
+                  ▼
+        Dashboard + Auditoría
 
-- document_id
-- titulo
-- area
-- nivel_acceso
-- tipo
-- fuente
-- contenido
-- embedding
-- permisos_roles
+ ## Funcionalidades   
+
+- Autenticación de usuarios
+- Control de acceso por roles (RBAC)
+- Recuperación documental con Elasticsearch
+- Generación de respuestas mediante OpenAI
+- Dashboard Ejecutivo
+- Auditoría y trazabilidad
+- Registro de consultas
+- Simulación de SharePoint
+- Simulación de Intranet
+- CRM empresarial
+
+- ## Estructura
+
+frontend/
+src/
+data/
+docs/
+logs/
+
+## Flujo
+Usuario
+
+↓
+
+Autenticación
+
+↓
+
+RBAC
+
+↓
+
+## Módulos implementados
+
+### Chat Empresarial
+
+Consulta documentos autorizados mediante IA.
+
+### Dashboard Ejecutivo
+
+Visualiza:
+
+- consultas
+- usuarios
+- documentos
+- modelos
+- tiempos
+
+### Auditoría
+
+Registra:
+
+- usuario
+- pregunta
+- documento
+- permisos
+- tiempo
+- modelo utilizado
+Elasticsearch
+
+↓
+
+RAG
+
+↓
+
+OpenAI
+
+↓
+
+Respuesta
+
+↓
+
+Registro en Auditoría
+
+↓
+
+Dashboard Ejecutivo
+
+## Roadmap
+
+- Agentes de IA
+- Memoria conversacional
+- Exportación de auditorías
+- Filtros avanzados
+- Administración de usuarios
+- Despliegue en Azure
