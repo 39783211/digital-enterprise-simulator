@@ -16,6 +16,7 @@ from time import perf_counter
 from typing import Any
 
 from src.analytics.logger import registrar_consulta
+from src.security.rbac import buscar_usuario
 from src.retrieval.context_builder import (
     build_messages,
     build_sources,
@@ -148,6 +149,19 @@ def responder(
     pregunta = question.strip()
     usuario = user_id.strip()
 
+    datos_usuario = buscar_usuario(usuario) or {}
+
+    rol_usuario = str(
+        datos_usuario.get("rol", "")
+    )
+
+    area_usuario = str(
+        datos_usuario.get(
+            "area",
+            datos_usuario.get("area_usuario", rol_usuario),
+        )
+    )
+
     if not pregunta:
         raise ValueError(
             "La pregunta no puede estar vacía."
@@ -171,26 +185,31 @@ def responder(
 
     if not chunks:
         tiempo_respuesta = round(
-            perf_counter() - inicio,
-            3,
-        )
+        perf_counter() - inicio,
+        3,
+    )
 
-        _registrar_sin_interrumpir(
-            usuario=usuario,
-            pregunta=pregunta,
-            acceso_permitido=True,
-            motivo_bloqueo=(
-                "No se encontraron resultados autorizados"
-            ),
-            respuesta_exitosa=False,
-            tiempo_respuesta=tiempo_respuesta,
-            modelo_llm="No utilizado",
-        )
+    _registrar_sin_interrumpir(
+        usuario=usuario,
+        rol=rol_usuario,
+        area_usuario=area_usuario,
+        pregunta=pregunta,
+        documento_consultado="Documento restringido",
+        area_documento="Área restringida",
+        acceso_permitido=False,
+        motivo_bloqueo=(
+            "No se encontraron resultados autorizados. "
+            "El documento relevante puede estar restringido por RBAC."
+        ),
+        respuesta_exitosa=False,
+        tiempo_respuesta=tiempo_respuesta,
+        modelo_llm="No utilizado",
+    )
 
-        return {
-            "respuesta": SIN_RESULTADOS,
-            "fuentes": [],
-        }
+    return {
+        "respuesta": SIN_RESULTADOS,
+        "fuentes": [],
+    }
 
     messages = build_messages(
         pregunta,

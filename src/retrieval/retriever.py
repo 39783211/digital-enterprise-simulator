@@ -32,7 +32,13 @@ def authorized_chunks(
     for chunk in chunks:
         metadata = chunk.get("metadata")
 
+        print("\n==============================")
+        print("Usuario:", user_id)
+        print("Chunk:", chunk)
+        print("Metadata:", metadata)
+
         if not isinstance(metadata, dict):
+            print("❌ El chunk no tiene metadata válida.")
             continue
 
         resultado_validacion = validar_acceso_documento(
@@ -41,30 +47,60 @@ def authorized_chunks(
             "leer",
         )
 
+        print("Resultado RBAC:", resultado_validacion)
+        print("Tipo:", type(resultado_validacion))
+
         autorizado = bool(resultado_validacion[0])
 
         if autorizado:
+            print("✅ AUTORIZADO")
             autorizados.append(chunk)
+        else:
+            print("⛔ BLOQUEADO")
 
     return autorizados
+def _obtener_score_relevancia(
+    chunk: dict[str, object],
+) -> float:
+    """
+    Obtiene el score más útil disponible para comparar relevancia.
 
+    Prioridad:
+    1. BM25
+    2. score vectorial
+    3. RRF
+    """
+
+    for campo in (
+        "bm25_score",
+        "vector_score",
+        "rrf_score",
+        "score",
+    ):
+        valor = chunk.get(campo)
+
+        try:
+            if valor is not None:
+                return float(valor)
+        except (TypeError, ValueError):
+            continue
+
+    return 0.0
 
 def hybrid_search(
     question: str,
     user_id: str,
     top_k: int = 5,
     candidates: int = 20,
+    min_relevance_ratio: float = 0.35,
 ) -> list[dict[str, object]]:
     """
-    Ejecuta retrieval híbrido y aplica el control de acceso.
+    Ejecuta retrieval híbrido, aplica RBAC y evita responder
+    con documentos autorizados pero poco relacionados.
 
-    Flujo:
-
-    1. Búsqueda vectorial.
-    2. Búsqueda léxica BM25.
-    3. Fusión de rankings mediante RRF.
-    4. Validación RBAC.
-    5. Selección de los mejores resultados autorizados.
+    Si los documentos más relevantes están bloqueados y los
+    documentos autorizados restantes tienen una relevancia
+    demasiado baja, devuelve una lista vacía.
     """
 
     if not question or not question.strip():
@@ -94,9 +130,48 @@ def hybrid_search(
         top_k=candidates,
     )
 
+    if not fused_results:
+        return []
+
     authorized_results = authorized_chunks(
         user_id.strip(),
         fused_results,
     )
+
+    if not authorized_results:
+        return []
+
+    mejor_score_global = max(
+        _obtener_score_relevancia(chunk)
+        for chunk in fused_results
+    )
+
+    mejor_score_autorizado = max(
+        _obtener_score_relevancia(chunk)
+        for chunk in authorized_results
+    )
+
+    if mejor_score_global > 0:
+        ratio_relevancia = (
+            mejor_score_autorizado / mejor_score_global
+        )
+
+        print("\n--- CONTROL DE RELEVANCIA ---")
+        print("Mejor score global:", mejor_score_global)
+        print(
+            "Mejor score autorizado:",
+            mejor_score_autorizado,
+        )
+        print(
+            "Ratio de relevancia:",
+            round(ratio_relevancia, 3),
+        )
+
+        if ratio_relevancia < min_relevance_ratio:
+            print(
+                "⛔ No se utilizarán documentos autorizados "
+                "por baja relevancia."
+            )
+            return []
 
     return authorized_results[:top_k]
