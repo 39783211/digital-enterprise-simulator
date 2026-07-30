@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { obtenerAuditoria } from "../services/audit";
+import { Link } from "react-router-dom";
 
 interface ResumenAuditoria {
   total_eventos: number;
@@ -67,13 +68,41 @@ function AuditPage() {
 
   return (
     <main style={{ padding: "24px" }}>
-      <header style={{ marginBottom: "24px" }}>
-        <h1>Auditoría y trazabilidad</h1>
-        <p>
-          Consulta los accesos permitidos, bloqueos y respuestas generadas por
-          el asistente empresarial.
-        </p>
-      </header>
+      <header
+        style={{
+            marginBottom: "24px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            gap: "16px",
+            flexWrap: "wrap",
+        }}
+        >
+        <div>
+            <h1>Auditoría y trazabilidad</h1>
+
+            <p>
+            Consulta los accesos permitidos, bloqueos y respuestas generadas por
+            el asistente empresarial.
+            </p>
+        </div>
+
+        <nav
+            style={{
+            display: "flex",
+            gap: "12px",
+            flexWrap: "wrap",
+            }}
+        >
+            <Link to="/" style={estiloBoton}>
+            Chat
+            </Link>
+
+            <Link to="/dashboard" style={estiloBoton}>
+            Dashboard
+            </Link>
+        </nav>
+        </header>
 
       <section
         style={{
@@ -210,6 +239,15 @@ const estiloCelda = {
   padding: "12px",
   borderBottom: "1px solid #e5e5e5",
   verticalAlign: "top" as const,
+};
+const estiloBoton = {
+  padding: "10px 16px",
+  border: "1px solid #d9d9d9",
+  borderRadius: "8px",
+  backgroundColor: "#ffffff",
+  color: "#1e293b",
+  textDecoration: "none",
+  fontWeight: 600,
 };
 
 export default AuditPage;
