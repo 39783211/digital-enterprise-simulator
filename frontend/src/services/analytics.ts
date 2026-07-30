@@ -13,19 +13,68 @@ export interface TopDocument {
   consultas: number
 }
 
+export interface FrequentQuestion {
+  pregunta: string
+  consultas: number
+}
+
 export interface AreaMetric {
   area: string
   consultas: number
 }
 
+export interface BlockedAreaMetric {
+  area: string
+  bloqueos: number
+}
+
+export interface ActiveUserMetric {
+  usuario: string
+  consultas: number
+}
+
+export interface DailyMetric {
+  fecha: string
+  consultas: number
+}
+
+export interface HourlyMetric {
+  hora: string
+  consultas: number
+}
+
+export interface ModelMetric {
+  modelo: string
+  consultas: number
+}
+
+export interface LatestQuery {
+  fecha_hora: string
+  usuario: string
+  rol: string
+  area_usuario: string
+  pregunta: string
+  documento_consultado: string
+  area_documento: string
+  score: string
+  acceso_permitido: string
+  motivo_bloqueo: string
+  respuesta_exitosa: string
+  tiempo_respuesta: string
+  modelo_llm: string
+}
+
 export interface AnalyticsDashboard {
   resumen: AnalyticsSummary
   documentos_mas_consultados: TopDocument[]
-  preguntas_frecuentes: unknown[]
+  preguntas_frecuentes: FrequentQuestion[]
   consultas_por_area: AreaMetric[]
-  bloqueos_por_area: unknown[]
-  usuarios_mas_activos: unknown[]
-  ultimas_consultas: unknown[]
+  bloqueos_por_area: BlockedAreaMetric[]
+  usuarios_mas_activos: ActiveUserMetric[]
+  consultas_por_dia: DailyMetric[]
+  consultas_por_hora: HourlyMetric[]
+  consultas_por_modelo: ModelMetric[]
+  ultimas_consultas: LatestQuery[]
 }
 
 const API_BASE_URL =

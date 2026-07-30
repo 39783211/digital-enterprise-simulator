@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from statistics import mean
 from typing import Any
@@ -12,22 +13,21 @@ LOG_FILE = BASE_DIR / "data" / "analytics" / "consultas.csv"
 
 
 def convertir_booleano(valor: str) -> bool:
-    """
-    Convierte valores del CSV como True, true, 1 o sí en booleanos.
-    """
+    """Convierte valores frecuentes del CSV en booleanos."""
+
     return str(valor).strip().lower() in {
         "true",
         "1",
         "yes",
         "si",
         "sí",
+        "s",
     }
 
 
 def cargar_consultas() -> list[dict[str, Any]]:
-    """
-    Lee todos los registros almacenados en consultas.csv.
-    """
+    """Lee todos los registros almacenados en consultas.csv."""
+
     if not LOG_FILE.exists():
         return []
 
@@ -40,10 +40,21 @@ def cargar_consultas() -> list[dict[str, Any]]:
         return list(reader)
 
 
+def convertir_fecha(valor: str) -> datetime | None:
+    """Convierte una fecha ISO del CSV en datetime."""
+
+    if not valor:
+        return None
+
+    try:
+        return datetime.fromisoformat(valor.strip())
+    except ValueError:
+        return None
+
+
 def obtener_metricas() -> dict[str, Any]:
-    """
-    Calcula los principales indicadores de Knowb2 Insights.
-    """
+    """Calcula los principales indicadores de Knowb2 Insights."""
+
     consultas = cargar_consultas()
 
     if not consultas:
@@ -61,6 +72,9 @@ def obtener_metricas() -> dict[str, Any]:
             "consultas_por_area": [],
             "bloqueos_por_area": [],
             "usuarios_mas_activos": [],
+            "consultas_por_dia": [],
+            "consultas_por_hora": [],
+            "consultas_por_modelo": [],
             "ultimas_consultas": [],
         }
 
@@ -68,25 +82,25 @@ def obtener_metricas() -> dict[str, Any]:
 
     usuarios_activos = len(
         {
-            consulta["usuario"]
+            consulta.get("usuario", "")
             for consulta in consultas
-            if consulta["usuario"]
+            if consulta.get("usuario")
         }
     )
 
     consultas_exitosas = sum(
-        convertir_booleano(consulta["respuesta_exitosa"])
+        convertir_booleano(consulta.get("respuesta_exitosa", ""))
         for consulta in consultas
     )
 
     consultas_bloqueadas = sum(
-        not convertir_booleano(consulta["acceso_permitido"])
+        not convertir_booleano(consulta.get("acceso_permitido", ""))
         for consulta in consultas
     )
 
     consultas_sin_respuesta = sum(
-        not convertir_booleano(consulta["respuesta_exitosa"])
-        and convertir_booleano(consulta["acceso_permitido"])
+        not convertir_booleano(consulta.get("respuesta_exitosa", ""))
+        and convertir_booleano(consulta.get("acceso_permitido", ""))
         for consulta in consultas
     )
 
@@ -100,16 +114,16 @@ def obtener_metricas() -> dict[str, Any]:
 
     for consulta in consultas:
         try:
-            if consulta["tiempo_respuesta"]:
-                tiempos.append(
-                    float(consulta["tiempo_respuesta"])
-                )
+            tiempo = consulta.get("tiempo_respuesta", "")
+            if tiempo:
+                tiempos.append(float(tiempo))
         except (ValueError, TypeError):
             pass
 
         try:
-            if consulta["score"]:
-                scores.append(float(consulta["score"]))
+            score = consulta.get("score", "")
+            if score:
+                scores.append(float(score))
         except (ValueError, TypeError):
             pass
 
@@ -117,10 +131,12 @@ def obtener_metricas() -> dict[str, Any]:
     score_promedio = round(mean(scores), 2) if scores else 0
 
     conteo_documentos = Counter(
-        consulta["documento_consultado"]
+        consulta.get("documento_consultado", "")
         for consulta in consultas
-        if consulta["documento_consultado"]
-        and convertir_booleano(consulta["acceso_permitido"])
+        if consulta.get("documento_consultado")
+        and convertir_booleano(
+            consulta.get("acceso_permitido", "")
+        )
     )
 
     documentos_mas_consultados = [
@@ -133,9 +149,9 @@ def obtener_metricas() -> dict[str, Any]:
     ]
 
     conteo_preguntas = Counter(
-        consulta["pregunta"]
+        consulta.get("pregunta", "")
         for consulta in consultas
-        if consulta["pregunta"]
+        if consulta.get("pregunta")
     )
 
     preguntas_frecuentes = [
@@ -148,9 +164,9 @@ def obtener_metricas() -> dict[str, Any]:
     ]
 
     conteo_areas = Counter(
-        consulta["area_usuario"]
+        consulta.get("area_usuario", "")
         for consulta in consultas
-        if consulta["area_usuario"]
+        if consulta.get("area_usuario")
     )
 
     consultas_por_area = [
@@ -163,12 +179,12 @@ def obtener_metricas() -> dict[str, Any]:
     ]
 
     conteo_bloqueos = Counter(
-        consulta["area_documento"]
+        consulta.get("area_documento", "")
         for consulta in consultas
         if not convertir_booleano(
-            consulta["acceso_permitido"]
+            consulta.get("acceso_permitido", "")
         )
-        and consulta["area_documento"]
+        and consulta.get("area_documento")
     )
 
     bloqueos_por_area = [
@@ -181,9 +197,9 @@ def obtener_metricas() -> dict[str, Any]:
     ]
 
     conteo_usuarios = Counter(
-        consulta["usuario"]
+        consulta.get("usuario", "")
         for consulta in consultas
-        if consulta["usuario"]
+        if consulta.get("usuario")
     )
 
     usuarios_mas_activos = [
@@ -195,7 +211,62 @@ def obtener_metricas() -> dict[str, Any]:
         in conteo_usuarios.most_common(5)
     ]
 
-    ultimas_consultas = consultas[-5:][::-1]
+    conteo_dias: Counter[str] = Counter()
+    conteo_horas: Counter[int] = Counter()
+
+    for consulta in consultas:
+        fecha = convertir_fecha(
+            consulta.get("fecha_hora", "")
+        )
+
+        if fecha is None:
+            continue
+
+        conteo_dias[fecha.date().isoformat()] += 1
+        conteo_horas[fecha.hour] += 1
+
+    consultas_por_dia = [
+        {
+            "fecha": fecha,
+            "consultas": conteo_dias[fecha],
+        }
+        for fecha in sorted(conteo_dias)
+    ]
+
+    consultas_por_hora = [
+        {
+            "hora": f"{hora:02d}:00",
+            "consultas": conteo_horas[hora],
+        }
+        for hora in sorted(conteo_horas)
+    ]
+
+    conteo_modelos = Counter(
+        consulta.get("modelo_llm", "")
+        for consulta in consultas
+        if consulta.get("modelo_llm")
+    )
+
+    consultas_por_modelo = [
+        {
+            "modelo": modelo,
+            "consultas": cantidad,
+        }
+        for modelo, cantidad
+        in conteo_modelos.most_common()
+    ]
+
+    consultas_ordenadas = sorted(
+        consultas,
+        key=lambda consulta: (
+            convertir_fecha(
+                consulta.get("fecha_hora", "")
+            )
+            or datetime.min
+        ),
+    )
+
+    ultimas_consultas = consultas_ordenadas[-5:][::-1]
 
     return {
         "total_consultas": total_consultas,
@@ -216,64 +287,18 @@ def obtener_metricas() -> dict[str, Any]:
             bloqueos_por_area,
         "usuarios_mas_activos":
             usuarios_mas_activos,
+        "consultas_por_dia":
+            consultas_por_dia,
+        "consultas_por_hora":
+            consultas_por_hora,
+        "consultas_por_modelo":
+            consultas_por_modelo,
         "ultimas_consultas":
             ultimas_consultas,
     }
 
 
 if __name__ == "__main__":
-    metricas = obtener_metricas()
+    from pprint import pprint
 
-    print("\n=== KNOWB2 INSIGHTS ===")
-    print(
-        f"Total consultas: "
-        f"{metricas['total_consultas']}"
-    )
-    print(
-        f"Usuarios activos: "
-        f"{metricas['usuarios_activos']}"
-    )
-    print(
-        f"Tasa de éxito: "
-        f"{metricas['tasa_exito']} %"
-    )
-    print(
-        f"Consultas bloqueadas: "
-        f"{metricas['consultas_bloqueadas']}"
-    )
-    print(
-        f"Consultas sin respuesta: "
-        f"{metricas['consultas_sin_respuesta']}"
-    )
-    print(
-        f"Tiempo promedio: "
-        f"{metricas['tiempo_promedio']} segundos"
-    )
-    print(
-        f"Score promedio: "
-        f"{metricas['score_promedio']}"
-    )
-
-    print("\nDocumentos más consultados:")
-
-    for item in metricas["documentos_mas_consultados"]:
-        print(
-            f"- {item['documento']}: "
-            f"{item['consultas']} consultas"
-        )
-
-    print("\nConsultas por área:")
-
-    for item in metricas["consultas_por_area"]:
-        print(
-            f"- {item['area']}: "
-            f"{item['consultas']} consultas"
-        )
-
-    print("\nBloqueos por área:")
-
-    for item in metricas["bloqueos_por_area"]:
-        print(
-            f"- {item['area']}: "
-            f"{item['bloqueos']} bloqueos"
-        )
+    pprint(obtener_metricas())

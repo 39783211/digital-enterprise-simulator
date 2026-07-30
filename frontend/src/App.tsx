@@ -5,6 +5,7 @@ import { ProtectedRoute } from '@/components/common/ProtectedRoute'
 import { LoginPage } from '@/pages/LoginPage'
 import { ChatPage } from '@/pages/ChatPage'
 import { DashboardPage } from '@/pages/DashboardPage'
+import AuditPage from '@/pages/AuditPage'
 
 export default function App() {
   return (
@@ -27,6 +28,15 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/audit"
+            element={
+              <ProtectedRoute>
+                <AuditPage />
               </ProtectedRoute>
             }
           />

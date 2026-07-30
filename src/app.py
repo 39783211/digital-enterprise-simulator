@@ -23,6 +23,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from src.analytics.dashboard_service import obtener_dashboard
+from src.analytics.audit_service import obtener_auditoria
 from src.retrieval.rag import responder
 from src.retrieval.retriever import hybrid_search
 from src.security.audit import AUDIT_PATH, registrar_acceso
@@ -569,6 +570,18 @@ def dashboard_analytics() -> dict[str, Any]:
             detail=f"No fue posible obtener las métricas: {error}",
         ) from error
 
+@app.get("/analytics/audit", tags=["Analytics"])
+def audit_analytics() -> dict[str, Any]:
+    """Devuelve el historial completo de auditoría."""
+
+    try:
+        return obtener_auditoria()
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"No fue posible obtener la auditoría: {error}",
+        ) from error
 
 # ---------------------------------------------------------------------------
 # Endpoints: índice

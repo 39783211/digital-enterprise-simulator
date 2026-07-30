@@ -6,9 +6,34 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 
-import { useAnalytics } from '@/hooks/useAnalytics'
 import { Button } from '@/components/ui/Button'
+import { Link } from 'react-router-dom'
+import { useAnalytics } from '@/hooks/useAnalytics'
+
+const CHART_COLORS = [
+  '#2563eb',
+  '#7c3aed',
+  '#0891b2',
+  '#059669',
+  '#d97706',
+  '#dc2626',
+]
 
 export function DashboardPage() {
   const { data, loading, error, refresh } = useAnalytics()
@@ -18,6 +43,7 @@ export function DashboardPage() {
       <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6 dark:bg-slate-950">
         <div className="text-center">
           <RefreshCw className="mx-auto size-8 animate-spin text-brand-600" />
+
           <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
             Cargando indicadores ejecutivos...
           </p>
@@ -77,11 +103,6 @@ export function DashboardPage() {
     },
   ]
 
-  const totalConsultasPorArea = data.consultas_por_area.reduce(
-    (total, item) => total + item.consultas,
-    0,
-  )
-
   return (
     <main className="min-h-screen bg-slate-50 p-6 dark:bg-slate-950">
       <div className="mx-auto max-w-7xl">
@@ -100,15 +121,29 @@ export function DashboardPage() {
               empresarial.
             </p>
           </div>
+            <div className="flex gap-3">
+              <Link to="/">
+                <Button type="button" variant="secondary">
+                  Chat
+                </Button>
+              </Link>
 
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => void refresh()}
-          >
-            <RefreshCw className="size-4" />
-            Actualizar
-          </Button>
+              <Link to="/audit">
+                <Button type="button" variant="secondary">
+                  Auditoría
+                </Button>
+              </Link>
+
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => void refresh()}
+              >
+                <RefreshCw className="size-4" />
+                Actualizar
+              </Button>
+          </div>    
+          
         </div>
 
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -134,7 +169,172 @@ export function DashboardPage() {
           ))}
         </section>
 
+        <section className="mt-6 grid gap-6 xl:grid-cols-3">
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm xl:col-span-2 dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-5">
+              <h2 className="font-semibold text-slate-900 dark:text-white">
+                Evolución de consultas
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Consultas registradas por día.
+              </p>
+            </div>
+
+            {data.consultas_por_dia.length === 0 ? (
+              <p className="text-sm text-slate-400">
+                Todavía no hay datos históricos de consultas.
+              </p>
+            ) : (
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart
+                    data={data.consultas_por_dia}
+                    margin={{
+                      top: 10,
+                      right: 20,
+                      left: -15,
+                      bottom: 5,
+                    }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="#cbd5e1"
+                    />
+
+                    <XAxis
+                      dataKey="fecha"
+                      tick={{ fontSize: 12 }}
+                    />
+
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fontSize: 12 }}
+                    />
+
+                    <Tooltip />
+
+                    <Line
+                      type="monotone"
+                      dataKey="consultas"
+                      name="Consultas"
+                      stroke="#2563eb"
+                      strokeWidth={3}
+                      dot={{ r: 5 }}
+                      activeDot={{ r: 7 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </article>
+
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-5">
+              <h2 className="font-semibold text-slate-900 dark:text-white">
+                Uso por modelo
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Distribución de consultas por proveedor o modelo LLM.
+              </p>
+            </div>
+
+            {data.consultas_por_modelo.length === 0 ? (
+              <p className="text-sm text-slate-400">
+                Todavía no hay modelos registrados.
+              </p>
+            ) : (
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={data.consultas_por_modelo}
+                      dataKey="consultas"
+                      nameKey="modelo"
+                      cx="50%"
+                      cy="45%"
+                      outerRadius={85}
+                      innerRadius={45}
+                      paddingAngle={3}
+                      
+                    >
+                      {data.consultas_por_modelo.map((item, index) => (
+                        <Cell
+                          key={`${item.modelo}-${index}`}
+                          fill={
+                            CHART_COLORS[index % CHART_COLORS.length]
+                          }
+                        />
+                      ))}
+                    </Pie>
+
+                    <Tooltip />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </article>
+        </section>
+
         <section className="mt-6 grid gap-6 lg:grid-cols-2">
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-5">
+              <h2 className="font-semibold text-slate-900 dark:text-white">
+                Consultas por área
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Participación de las áreas empresariales.
+              </p>
+            </div>
+
+            {data.consultas_por_area.length === 0 ? (
+              <p className="text-sm text-slate-400">
+                Todavía no hay consultas clasificadas por área.
+              </p>
+            ) : (
+              <div className="h-80 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={data.consultas_por_area}
+                    margin={{
+                      top: 10,
+                      right: 20,
+                      left: -15,
+                      bottom: 5,
+                    }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="#cbd5e1"
+                    />
+
+                    <XAxis
+                      dataKey="area"
+                      tick={{ fontSize: 12 }}
+                    />
+
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fontSize: 12 }}
+                    />
+
+                    <Tooltip />
+
+                    <Bar
+                      dataKey="consultas"
+                      name="Consultas"
+                      fill="#2563eb"
+                      radius={[8, 8, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </article>
+
           <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-5 flex items-center gap-2">
               <FileText className="size-5 text-brand-600 dark:text-brand-300" />
@@ -168,7 +368,9 @@ export function DashboardPage() {
 
                         <p className="mt-0.5 text-xs text-slate-400">
                           {item.consultas}{' '}
-                          {item.consultas === 1 ? 'consulta' : 'consultas'}
+                          {item.consultas === 1
+                            ? 'consulta'
+                            : 'consultas'}
                         </p>
                       </div>
                     </div>
@@ -176,45 +378,102 @@ export function DashboardPage() {
               </div>
             )}
           </article>
+        </section>
 
+        <section className="mt-6 grid gap-6 lg:grid-cols-2">
           <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="mb-5 font-semibold text-slate-900 dark:text-white">
-              Consultas por área
-            </h2>
+            <div className="mb-5">
+              <h2 className="font-semibold text-slate-900 dark:text-white">
+                Actividad por hora
+              </h2>
 
-            {data.consultas_por_area.length === 0 ? (
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Horas con mayor uso del asistente.
+              </p>
+            </div>
+
+            {data.consultas_por_hora.length === 0 ? (
               <p className="text-sm text-slate-400">
-                Todavía no hay consultas clasificadas por área.
+                Todavía no hay actividad horaria registrada.
               </p>
             ) : (
-              <div className="space-y-5">
-                {data.consultas_por_area.map((area) => {
-                  const porcentaje =
-                    totalConsultasPorArea > 0
-                      ? (area.consultas / totalConsultasPorArea) * 100
-                      : 0
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={data.consultas_por_hora}
+                    margin={{
+                      top: 10,
+                      right: 20,
+                      left: -15,
+                      bottom: 5,
+                    }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="#cbd5e1"
+                    />
 
-                  return (
-                    <div key={area.area}>
-                      <div className="mb-2 flex items-center justify-between text-sm">
-                        <span className="font-medium text-slate-700 dark:text-slate-200">
-                          {area.area || 'Sin clasificar'}
-                        </span>
+                    <XAxis
+                      dataKey="hora"
+                      tick={{ fontSize: 12 }}
+                    />
 
-                        <span className="text-slate-400">
-                          {area.consultas} · {porcentaje.toFixed(1)}%
-                        </span>
-                      </div>
+                    <YAxis
+                      allowDecimals={false}
+                      tick={{ fontSize: 12 }}
+                    />
 
-                      <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800">
-                        <div
-                          className="h-2 rounded-full bg-brand-500 transition-all"
-                          style={{ width: `${porcentaje}%` }}
-                        />
-                      </div>
+                    <Tooltip />
+
+                    <Bar
+                      dataKey="consultas"
+                      name="Consultas"
+                      fill="#7c3aed"
+                      radius={[8, 8, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </article>
+
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-5">
+              <h2 className="font-semibold text-slate-900 dark:text-white">
+                Usuarios más activos
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Usuarios con mayor número de consultas.
+              </p>
+            </div>
+
+            {data.usuarios_mas_activos.length === 0 ? (
+              <p className="text-sm text-slate-400">
+                Todavía no hay usuarios registrados.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {data.usuarios_mas_activos.map((item, index) => (
+                  <div
+                    key={item.usuario}
+                    className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60"
+                  >
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-sm font-semibold text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
+                      {index + 1}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-700 dark:text-slate-200">
+                        {item.usuario}
+                      </p>
                     </div>
-                  )
-                })}
+
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                      {item.consultas}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
           </article>
