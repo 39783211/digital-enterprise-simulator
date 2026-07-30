@@ -16,13 +16,13 @@ from time import perf_counter
 from typing import Any
 
 from src.analytics.logger import registrar_consulta
-from src.security.rbac import buscar_usuario
 from src.retrieval.context_builder import (
     build_messages,
     build_sources,
 )
 from src.retrieval.llm_client import generar_respuesta
 from src.retrieval.retriever import hybrid_search
+from src.security.rbac import buscar_usuario
 
 
 SIN_RESULTADOS = (
@@ -43,10 +43,8 @@ def _obtener_valor(
 ) -> Any:
     """
     Busca un valor dentro de un diccionario usando varios nombres posibles.
-
-    Esto permite soportar fuentes con campos como:
-    titulo, title, documento, area, score, etc.
     """
+
     if not isinstance(elemento, dict):
         return valor_defecto
 
@@ -65,6 +63,7 @@ def _extraer_datos_fuente(
     """
     Extrae documento, área y score de la primera fuente utilizada.
     """
+
     if not fuentes:
         return "", "", None
 
@@ -124,6 +123,7 @@ def _registrar_sin_interrumpir(
     Registra la consulta sin permitir que un error de analítica
     interrumpa la respuesta principal del RAG.
     """
+
     try:
         registrar_consulta(**datos)
     except Exception as error:
@@ -144,23 +144,11 @@ def responder(
     Si no existen resultados autorizados, no llama al LLM.
     Cada interacción se registra para Knowb2 Insights.
     """
+
     inicio = perf_counter()
 
     pregunta = question.strip()
     usuario = user_id.strip()
-
-    datos_usuario = buscar_usuario(usuario) or {}
-
-    rol_usuario = str(
-        datos_usuario.get("rol", "")
-    )
-
-    area_usuario = str(
-        datos_usuario.get(
-            "area",
-            datos_usuario.get("area_usuario", rol_usuario),
-        )
-    )
 
     if not pregunta:
         raise ValueError(
@@ -177,6 +165,22 @@ def responder(
             "top_k debe ser mayor o igual a 1."
         )
 
+    datos_usuario = buscar_usuario(usuario) or {}
+
+    rol_usuario = str(
+        datos_usuario.get("rol", "")
+    )
+
+    area_usuario = str(
+        datos_usuario.get(
+            "area",
+            datos_usuario.get(
+                "area_usuario",
+                rol_usuario,
+            ),
+        )
+    )
+
     chunks = hybrid_search(
         pregunta,
         usuario,
@@ -185,31 +189,31 @@ def responder(
 
     if not chunks:
         tiempo_respuesta = round(
-        perf_counter() - inicio,
-        3,
-    )
+            perf_counter() - inicio,
+            3,
+        )
 
-    _registrar_sin_interrumpir(
-        usuario=usuario,
-        rol=rol_usuario,
-        area_usuario=area_usuario,
-        pregunta=pregunta,
-        documento_consultado="Documento restringido",
-        area_documento="Área restringida",
-        acceso_permitido=False,
-        motivo_bloqueo=(
-            "No se encontraron resultados autorizados. "
-            "El documento relevante puede estar restringido por RBAC."
-        ),
-        respuesta_exitosa=False,
-        tiempo_respuesta=tiempo_respuesta,
-        modelo_llm="No utilizado",
-    )
+        _registrar_sin_interrumpir(
+            usuario=usuario,
+            rol=rol_usuario,
+            area_usuario=area_usuario,
+            pregunta=pregunta,
+            documento_consultado="Documento restringido",
+            area_documento="Área restringida",
+            acceso_permitido=False,
+            motivo_bloqueo=(
+                "No se encontraron resultados autorizados. "
+                "El documento relevante puede estar restringido por RBAC."
+            ),
+            respuesta_exitosa=False,
+            tiempo_respuesta=tiempo_respuesta,
+            modelo_llm="No utilizado",
+        )
 
-    return {
-        "respuesta": SIN_RESULTADOS,
-        "fuentes": [],
-    }
+        return {
+            "respuesta": SIN_RESULTADOS,
+            "fuentes": [],
+        }
 
     messages = build_messages(
         pregunta,
@@ -236,6 +240,8 @@ def responder(
 
         _registrar_sin_interrumpir(
             usuario=usuario,
+            rol=rol_usuario,
+            area_usuario=area_usuario,
             pregunta=pregunta,
             documento_consultado=documento,
             area_documento=area_documento,
@@ -261,12 +267,16 @@ def responder(
 
         _registrar_sin_interrumpir(
             usuario=usuario,
+            rol=rol_usuario,
+            area_usuario=area_usuario,
             pregunta=pregunta,
             documento_consultado=documento,
             area_documento=area_documento,
             score=score,
             acceso_permitido=True,
-            motivo_bloqueo="El LLM devolvió una respuesta vacía",
+            motivo_bloqueo=(
+                "El LLM devolvió una respuesta vacía"
+            ),
             respuesta_exitosa=False,
             tiempo_respuesta=tiempo_respuesta,
             modelo_llm="OpenAI",
@@ -284,6 +294,8 @@ def responder(
 
     _registrar_sin_interrumpir(
         usuario=usuario,
+        rol=rol_usuario,
+        area_usuario=area_usuario,
         pregunta=pregunta,
         documento_consultado=documento,
         area_documento=area_documento,
